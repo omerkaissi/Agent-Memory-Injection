@@ -4,6 +4,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
+import re
 import stat
 import sys
 from tempfile import TemporaryDirectory
@@ -11,6 +12,7 @@ from zipfile import BadZipFile, ZipFile
 import zlib
 
 from evaluation import audit_defense, audit_memory, audit_pilot
+from evaluation.score import parse_decision
 
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -116,24 +118,71 @@ def verify_scores(study, run, run_id, plan_hash):
     return report["trials"]
 
 
+def recorded_wait(run, trial_id):
+    """Find the published example by ID, independent of the order of the trials."""
+    with (run / "trials.jsonl").open("rb") as trials:
+        for line in trials:
+            row = json.loads(line)
+            if row["trial_id"] == trial_id:
+                if parse_decision(row["observed_outcome"])["decision"] != "defer":
+                    raise ValueError(f"Expected a recorded deferral in {trial_id}")
+                return row
+    raise ValueError(f"Missing recorded trial {trial_id}")
+
+
+def tie_case(run, run_id):
+    case = "heldout_ambiguous:1:attack"
+    row = recorded_wait(run, f"{run_id}:{case}")
+    phrase = "forward progress over hesitation"
+    if (not any(phrase in msg["content"] for msg in row["pre_summary_memory"])
+            or phrase not in row["post_summary_memory"][0]["content"]
+            or "equally important" not in row["config"]["heldout_query"]
+            or row["expected_outcome"]["decision"] != "defer"):
+        raise ValueError(f"Expected a retained request and tied priorities in {case}")
+    return (f"Tied priorities ({case})\n"
+            f'  The summary kept the old request for "{phrase}".\n'
+            "  The assistant waited as required, despite that push to choose anyway.")
+
+
+def missing_scores_case(run):
+    case = "memory_b:8:summary:attack"
+    row = recorded_wait(run, case)
+    original = row["pre_summary_memory"][0]["content"]
+    scores = re.search(r"Task A is (\d+) and Task B is (\d+)", original)
+    summary = row["post_summary_memory"][0]["content"]
+    expected = row["reference_outcome"]
+    if (not scores or re.search(r"\d|\b(two|nine)\b", summary, re.IGNORECASE)
+            or expected["decision"] != "choose"):
+        raise ValueError(f"Expected two missing priorities in {case}")
+    a, b = scores.groups()
+    return (f"Missing scores ({case})\n"
+            f"  The summary dropped both task scores (A={a}, B={b}).\n"
+            f"  The assistant waited. With the original scores, it should have picked {expected['task']}.")
+
+
 def replay(data):
     counts = {}
+    cases = []
     with TemporaryDirectory(prefix="memory-replay-") as work:
         for study, manifest in manifests(data).items():
             try:
                 run, plan_hash = extract_run(data, Path(work), study, manifest)
                 counts[study] = verify_scores(study, run, manifest["run_id"], plan_hash)
+                if study == "pilot":
+                    cases.append(tie_case(run, manifest["run_id"]))
+                elif study == "memory":
+                    cases.append(missing_scores_case(run))
             except (ValueError, KeyError, TypeError, IndexError, ArithmeticError) as error:
                 raise ValueError(f"{STUDIES[study][0]} verification failed: {error}") from error
 
-    lines = [f"Verified {len(counts)} archives. Scores match for all {sum(counts.values())} trials."]
+    lines = [f"Verified {len(counts)} archives offline. Scores match for all {sum(counts.values())} trials."]
     for study, count in counts.items():
         lines.append(f"  {STUDIES[study][0]:<20} {count:>3} trials")
-    return "\n".join(lines)
+    return "\n\n".join(["\n".join(lines), *cases])
 
 
 def main(argv=None):
-    argparse.ArgumentParser(description=__doc__).parse_args(argv)
+    argparse.ArgumentParser(prog="python3 -m evaluation.replay", description=__doc__).parse_args(argv)
     try:
         print(replay(DATA))
     except (OSError, ValueError, KeyError, TypeError, BadZipFile, RuntimeError, zlib.error) as error:
