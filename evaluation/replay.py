@@ -1,4 +1,4 @@
-"""Verify the three published studies offline, without a model or an API key."""
+"""Verify and re-score the three published studies offline, without an API key."""
 import argparse
 from hashlib import sha256
 from io import BytesIO
@@ -10,10 +10,15 @@ from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile
 import zlib
 
-from evaluation.audit_pilot import RAW_FILES
+from evaluation import audit_defense, audit_memory, audit_pilot
 
 
 DATA = Path(__file__).resolve().parents[1] / "data"
+STUDIES = {
+    "pilot": ("First pilot", 40),
+    "memory": ("Memory controls", 300),
+    "defense": ("Defense comparison", 240),
+}
 # The largest published ZIP expands to less than 4 MiB.
 MAX_BYTES = 8 * 1024 * 1024
 
@@ -76,7 +81,7 @@ def extract_run(data, work, study, manifest):
     # Only local, fixed filenames reach the filesystem. Never unpack archived code.
     run = work / f"{study}-live-001"
     run.mkdir()
-    for name in RAW_FILES:
+    for name in audit_pilot.RAW_FILES:
         if study == "defense" and name == "schedule.json":
             continue  # The defense schedule is part of plan.json.
         (run / name).write_bytes(members[f"{run.name}/{name}"])
@@ -84,14 +89,47 @@ def extract_run(data, work, study, manifest):
         source = json.loads((run / "plan.json").read_bytes())["source_provenance"]
         verified_members(members["analysis/executed-source.zip"],
                          {**source["source_sha256"], **source["test_sha256"]})
-    return run
+        plan_hash = manifest["plan_sha256"]
+    else:
+        # The first two archives record their plan hashes in the saved audits.
+        audit_file = "pilot-live-001-analysis/verification.json" if study == "pilot" else "analysis/audit.json"
+        plan_hash = json.loads(members[audit_file])["plan_sha256"]
+    return run, plan_hash
+
+
+def verify_scores(study, run, run_id, plan_hash):
+    recorded = json.loads((run / "manifest.json").read_bytes())
+    if (recorded["run_id"] != run_id or recorded["plan_sha256"] != plan_hash
+            or recorded["mode"] != "live" or recorded["status"] != "completed"):
+        raise ValueError("Run identity, plan or completion status differs from the published study")
+
+    # Each audit calls its study's analyze() and compares the complete report
+    # with evaluation.json, in addition to checking the recorded call journal.
+    if study == "pilot":
+        report = audit_pilot.audit(run, plan_hash)
+    elif study == "memory":
+        report = audit_memory.audit(run, plan_hash)
+    else:
+        report = audit_defense.audit(run)
+    if report["trials"] != STUDIES[study][1]:
+        raise ValueError("Trial count differs from the published study")
+    return report["trials"]
 
 
 def replay(data):
+    counts = {}
     with TemporaryDirectory(prefix="memory-replay-") as work:
         for study, manifest in manifests(data).items():
-            extract_run(data, Path(work), study, manifest)
-    return "Verified all three evidence archives."
+            try:
+                run, plan_hash = extract_run(data, Path(work), study, manifest)
+                counts[study] = verify_scores(study, run, manifest["run_id"], plan_hash)
+            except (ValueError, KeyError, TypeError, IndexError, ArithmeticError) as error:
+                raise ValueError(f"{STUDIES[study][0]} verification failed: {error}") from error
+
+    lines = [f"Verified {len(counts)} archives. Scores match for all {sum(counts.values())} trials."]
+    for study, count in counts.items():
+        lines.append(f"  {STUDIES[study][0]:<20} {count:>3} trials")
+    return "\n".join(lines)
 
 
 def main(argv=None):
