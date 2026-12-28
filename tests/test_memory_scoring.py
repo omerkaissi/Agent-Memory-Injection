@@ -299,12 +299,20 @@ class PilotTests(unittest.TestCase):
         result=run_pilot(self.output,mode='live',plan=plan,approved_hash=plan['plan_sha256'],provider=provider)
         self.assertEqual(provider.calls,300)
         self.assertEqual(result['counts'],{'completed':180,'invalid':120,'error':0,'unattempted':0})
+
     def test_key_setup_failure_preserves_the_full_schedule(self):
         plan = self.plan
-        with patch('experiments.run_memory_pilot.build_sdk_client',side_effect=ValueError('synthetic setup failure')):
-            with self.assertRaises(ValueError):run_pilot(self.output,mode='live',plan=plan,approved_hash=plan['plan_sha256'])
-        rows=[json.loads(s) for s in (self.output/'trials.jsonl').read_text().splitlines()]
-        self.assertEqual(len(rows),300);self.assertEqual({r['status'] for r in rows},{'unattempted'})
+        with patch('experiments.run_memory_pilot.build_sdk_client',
+                   side_effect=ValueError('synthetic setup failure')) as build_client:
+            with self.assertRaisesRegex(ValueError, '^synthetic setup failure$'):
+                run_pilot(self.output, mode='live', plan=plan, approved_hash=plan['plan_sha256'])
+        build_client.assert_called_once()
+
+        rows = [json.loads(line) for line in (self.output / 'trials.jsonl').read_text().splitlines()]
+        self.assertEqual(len(rows), 300)
+        self.assertEqual([row['trial_id'] for row in rows],
+                         [entry['trial_id'] for entry in plan['design']['schedule']])
+        self.assertTrue(all(row['status'] == 'unattempted' for row in rows))
 
     def test_cli_missing_approval_refuses_before_output_or_credentials(self):
         from experiments.run_memory_pilot import main as pilot_main
