@@ -259,8 +259,10 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(plan['budget']['proposed_spending_ceiling_usd'],'9.00')
         validate_approval(plan,plan['plan_sha256'],'9',today=date(2026,10,31))
         for amount in ('2','8','9.01','NaN','Infinity'):
-            with self.assertRaises(ValueError):validate_approval(plan,plan['plan_sha256'],amount,today=date(2026,10,31))
-        with self.assertRaises(ValueError):validate_approval(plan,plan['plan_sha256'],'9',today=date(2026,11,10))
+            with self.subTest(amount=amount), self.assertRaisesRegex(ValueError, 'Budget must cover'):
+                validate_approval(plan, plan['plan_sha256'], amount, today=date(2026, 10, 31))
+        with self.assertRaisesRegex(ValueError, 'Model/pricing verification expired'):
+            validate_approval(plan, plan['plan_sha256'], '9', today=date(2026, 11, 10))
         with self.assertRaises(ValueError):validate_approval(plan,'old-hash','9')
     def test_missing_approval_and_stubs_never_load_sdk(self):
         with patch('experiments.run_memory_pilot.build_sdk_client',side_effect=AssertionError('No SDK')):
