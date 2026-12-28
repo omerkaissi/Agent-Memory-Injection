@@ -53,6 +53,10 @@ class PilotTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name)
         self.plan = pilot_plan()
+        date_patch = patch('experiments.run_pilot.date', wraps=date)
+        clock = date_patch.start()
+        self.addCleanup(date_patch.stop)
+        clock.today.return_value = date.fromisoformat(self.plan['price_verified_on'])
         for name in ("connect", "connect_ex"):
             guard = patch.object(socket.socket, name, side_effect=AssertionError("Network forbidden"))
             guard.start(); self.addCleanup(guard.stop)

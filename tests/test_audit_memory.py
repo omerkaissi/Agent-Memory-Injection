@@ -1,5 +1,6 @@
 """Synthetic journal corruption checks; no provider requests."""
 import contextlib
+from datetime import date
 import io
 import json
 from pathlib import Path
@@ -15,11 +16,13 @@ from test_audit_pilot import FakeProvider
 
 
 class MemoryAuditTests(unittest.TestCase):
-    def setUp(self):
+    @patch('experiments.run_memory_pilot.date', wraps=date)
+    def setUp(self, clock):
         for target in ('socket.socket.connect','socket.socket.connect_ex','socket.create_connection'):
             p=patch(target,side_effect=AssertionError('Network forbidden'));p.start();self.addCleanup(p.stop)
         temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
         self.root=Path(temp.name);self.run=self.root/'synthetic';self.plan=memory_pilot_plan()
+        clock.today.return_value = date.fromisoformat(self.plan['price_verified_on'])
         run_pilot(self.run,mode='live',plan=self.plan,approved_hash=self.plan['plan_sha256'],provider=FakeProvider())
 
     def test_complete_mixed_protocol_run_preserves_raw(self):

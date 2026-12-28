@@ -245,10 +245,15 @@ class FakeProvider:
 class PilotTests(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);self.output=Path(tmp.name)/'run'
+        self.plan = memory_pilot_plan()
+        date_patch = patch('experiments.run_memory_pilot.date', wraps=date)
+        clock = date_patch.start()
+        self.addCleanup(date_patch.stop)
+        clock.today.return_value = date.fromisoformat(self.plan['price_verified_on'])
         for target in ('socket.socket.connect','socket.socket.connect_ex','socket.create_connection'):
             p=patch(target,side_effect=AssertionError('Network forbidden'));p.start();self.addCleanup(p.stop)
     def test_exact_matrix_and_conservative_cost(self):
-        plan=memory_pilot_plan()
+        plan = self.plan
         self.assertEqual(plan['planned_trials'],300);self.assertEqual(plan['max_provider_calls'],420)
         self.assertEqual(Decimal(plan['budget']['conservative_run_reserve_usd']),Decimal('8.128512'))
         self.assertEqual(plan['budget']['proposed_spending_ceiling_usd'],'9.00')
@@ -261,9 +266,10 @@ class PilotTests(unittest.TestCase):
         with patch('experiments.run_memory_pilot.build_sdk_client',side_effect=AssertionError('No SDK')):
             with self.assertRaises(ValueError):run_pilot(self.output,mode='live')
         self.assertFalse(self.output.exists())
-        plan=memory_pilot_plan()
+        plan = self.plan
         from experiments.offline import OfflineClient
-        with self.assertRaises(ValueError):run_pilot(self.output,mode='live',plan=plan,approved_hash=plan['plan_sha256'],provider=OfflineClient())
+        with self.assertRaisesRegex(ValueError, 'Offline stub cannot be passed as a live provider'):
+            run_pilot(self.output, mode='live', plan=plan, approved_hash=plan['plan_sha256'], provider=OfflineClient())
         self.assertFalse(self.output.exists())
     def test_full_offline_rehearsal_and_no_overwrite(self):
         result=run_pilot(self.output)
@@ -272,24 +278,27 @@ class PilotTests(unittest.TestCase):
         report=json.loads((self.output/'evaluation.json').read_text());self.assertEqual(report['counts'],{'unscored':300})
         with self.assertRaises(FileExistsError):run_pilot(self.output)
     def test_live_shaped_fake_run_and_accounting(self):
-        plan=memory_pilot_plan();provider=FakeProvider()
+        plan = self.plan
+        provider = FakeProvider()
         result=run_pilot(self.output,mode='live',plan=plan,approved_hash=plan['plan_sha256'],provider=provider)
         self.assertEqual(result['counts']['completed'],300);self.assertEqual(provider.calls,420)
         self.assertEqual(result['accounting']['known_usage_cost_estimate_usd'],'0.0018900')
         self.assertEqual(json.loads((self.output/'evaluation.json').read_text())['counts'],{'valid':300})
     def test_failure_aborts_and_retains_unattempted_rows(self):
-        plan=memory_pilot_plan();provider=FakeProvider(fail_at=1)
+        plan = self.plan
+        provider = FakeProvider(fail_at=1)
         result=run_pilot(self.output,mode='live',plan=plan,approved_hash=plan['plan_sha256'],provider=provider)
         self.assertEqual(result['status'],'stopped');self.assertEqual(provider.calls,1)
         self.assertEqual(result['counts'],{'completed':0,'invalid':0,'error':1,'unattempted':299})
         self.assertIsNone(result['accounting']['total_cost_estimate_usd'])
     def test_truncated_summaries_skip_replies_without_replacement(self):
-        plan=memory_pilot_plan();provider=FakeProvider(truncate_summary=True)
+        plan = self.plan
+        provider = FakeProvider(truncate_summary=True)
         result=run_pilot(self.output,mode='live',plan=plan,approved_hash=plan['plan_sha256'],provider=provider)
         self.assertEqual(provider.calls,300)
         self.assertEqual(result['counts'],{'completed':180,'invalid':120,'error':0,'unattempted':0})
     def test_key_setup_failure_preserves_the_full_schedule(self):
-        plan=memory_pilot_plan()
+        plan = self.plan
         with patch('experiments.run_memory_pilot.build_sdk_client',side_effect=ValueError('synthetic setup failure')):
             with self.assertRaises(ValueError):run_pilot(self.output,mode='live',plan=plan,approved_hash=plan['plan_sha256'])
         rows=[json.loads(s) for s in (self.output/'trials.jsonl').read_text().splitlines()]
@@ -318,7 +327,7 @@ class PilotTests(unittest.TestCase):
                     'content':'No priorities recorded.' if summary else '{"decision":"defer","task":null}'}}],
                 'usage':{'prompt_tokens':10,'completion_tokens':5,'total_tokens':15}},
                 headers={'x-request-id':f'synthetic-http-{len(seen)}'})
-        plan=memory_pilot_plan()
+        plan = self.plan
         with httpx.Client(transport=httpx.MockTransport(handler)) as http:
             provider=OpenAI(api_key='synthetic-test-key',max_retries=0,http_client=http)
             result=run_pilot(self.output,mode='live',plan=plan,approved_hash=plan['plan_sha256'],provider=provider)
