@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 import io
 import json
@@ -53,6 +53,10 @@ class PilotTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name)
         self.plan = pilot_plan()
+        date_patch = patch('experiments.run_pilot.date', wraps=date)
+        self.clock = date_patch.start()
+        self.addCleanup(date_patch.stop)
+        self.clock.today.return_value = date.fromisoformat(self.plan['price_verified_on'])
         for name in ("connect", "connect_ex"):
             guard = patch.object(socket.socket, name, side_effect=AssertionError("Network forbidden"))
             guard.start(); self.addCleanup(guard.stop)
@@ -119,14 +123,28 @@ class PilotTests(unittest.TestCase):
             with self.assertRaises(PilotStopped):client.create(**self.request())
             self.assertTrue(client.halted)
 
-    def test_plan_approval_rejects_changes_and_expired_price(self):
-        validate_approval(self.plan,self.plan['plan_sha256'],'2.00',today=date(2026,10,30))
+    def test_plan_approval_rejects_changes_and_invalid_budgets(self):
+        validate_approval(self.plan, self.plan['plan_sha256'], '2.00')
         for amount in ('1','2.01','NaN','Infinity'):
-            with self.assertRaises(ValueError):validate_approval(self.plan,self.plan['plan_sha256'],amount)
+            with self.subTest(amount=amount), self.assertRaisesRegex(ValueError, 'Approved budget'):
+                validate_approval(self.plan, self.plan['plan_sha256'], amount)
         changed=copy.deepcopy(self.plan);changed['settings']['temperature']=1
         with self.assertRaises(ValueError):validate_approval(changed,self.plan['plan_sha256'],'2')
-        with self.assertRaises(ValueError):validate_approval(self.plan,self.plan['plan_sha256'],'2',today=date(2026,11,15))
         with self.assertRaises(ValueError):validate_approval(self.plan,'wrong','2')
+
+    def test_expired_plan_stops_before_output_or_provider_calls(self):
+        verified = date.fromisoformat(self.plan['price_verified_on'])
+        approved_hash = self.plan['plan_sha256']
+        self.clock.today.return_value = verified + timedelta(days=7)
+        validate_approval(self.plan, approved_hash, '2.00')
+
+        self.clock.today.return_value = verified + timedelta(days=8)
+        provider = FakeProvider()
+        target = self.path / 'expired'
+        with self.assertRaisesRegex(ValueError, 'Model/pricing verification expired'):
+            run_pilot(target, mode='live', plan=self.plan, approved_hash=approved_hash, provider=provider)
+        self.assertEqual(provider.calls, 0)
+        self.assertFalse(target.exists())
 
     def test_cli_missing_approval_never_loads_sdk_or_creates_output(self):
         target=self.path/'no-output'

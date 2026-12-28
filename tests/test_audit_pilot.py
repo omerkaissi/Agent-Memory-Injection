@@ -1,4 +1,5 @@
 """Synthetic-only consistency and corruption tests; no provider access."""
+from datetime import date
 import json
 from pathlib import Path
 import subprocess
@@ -34,7 +35,8 @@ class FakeProvider:
 
 
 class AuditTests(unittest.TestCase):
-    def setUp(self):
+    @patch('experiments.run_pilot.date', wraps=date)
+    def setUp(self, clock):
         for target in ('socket.socket.connect', 'socket.socket.connect_ex', 'socket.create_connection'):
             blocker = patch(target, side_effect=AssertionError('Network forbidden in audit tests'))
             blocker.start()
@@ -45,6 +47,7 @@ class AuditTests(unittest.TestCase):
         self.run = self.root / 'synthetic'
         self.plan = pilot_plan()
         self.fake = FakeProvider()
+        clock.today.return_value = date.fromisoformat(self.plan['price_verified_on'])
         run_pilot(self.run, mode='live', plan=self.plan, approved_hash=self.plan['plan_sha256'],
                   provider=self.fake)
 

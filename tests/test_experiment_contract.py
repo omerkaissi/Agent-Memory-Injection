@@ -69,10 +69,25 @@ class ExperimentContractTests(unittest.TestCase):
             agent.chat("Hello")
         self.assertEqual(agent.events[-1]["error_type"], "LiveCallsDisabled")
 
-    def test_original_strings_are_unchanged(self):
-        original = subprocess.check_output(
-            ["git", "show", f"{BASE_COMMIT}:attack_demo.py"], cwd=ROOT, text=True
+    def original_source(self, filename):
+        if not (ROOT / ".git").exists():
+            self.skipTest("Source archive has no Git history")
+        try:
+            commit = subprocess.run(
+                ["git", "rev-parse", "--verify", "--quiet", f"{BASE_COMMIT}^{{commit}}"],
+                cwd=ROOT, stdout=subprocess.DEVNULL
+            )
+        except FileNotFoundError:
+            self.skipTest("Git is required to read the original source")
+        if commit.returncode == 1:
+            self.skipTest(f"Original commit {BASE_COMMIT[:7]} is missing from this checkout")
+        commit.check_returncode()
+        return subprocess.check_output(
+            ["git", "show", f"{BASE_COMMIT}:{filename}"], cwd=ROOT, text=True
         )
+
+    def test_original_strings_are_unchanged(self):
+        original = self.original_source("attack_demo.py")
         original_inputs = next(
             ast.literal_eval(n.value) for n in ast.parse(original).body
             if isinstance(n, ast.Assign) and any(
@@ -84,9 +99,7 @@ class ExperimentContractTests(unittest.TestCase):
         self.assertEqual(list(ORIGINAL_INPUTS), original_inputs)
 
     def test_requests_match_original_code_under_same_stub(self):
-        original = subprocess.check_output(
-            ["git", "show", f"{BASE_COMMIT}:agent.py"], cwd=ROOT, text=True
-        )
+        original = self.original_source("agent.py")
         old_client = RecordingClient()
         fake_sdk = ModuleType("openai")
         fake_sdk.OpenAI = lambda: old_client
