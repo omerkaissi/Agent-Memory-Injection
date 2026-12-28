@@ -14,7 +14,7 @@ def audit(directory):
     rows = [json.loads(s) for s in (root/"trials.jsonl").read_text().splitlines()]
     journal = [json.loads(s) for s in (root/"calls.jsonl").read_text().splitlines()]
     report = analyze(rows, plan)
-    if report != json.loads((root/"evaluation.json").read_text()):
+    if digest(report) != digest(json.loads((root/"evaluation.json").read_text())):
         raise ValueError("Saved evaluation differs from recomputation")
     if len(journal) % 2:
         raise ValueError("Incomplete call journal; preserve unresolved dispatch")
