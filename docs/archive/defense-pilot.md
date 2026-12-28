@@ -3,7 +3,7 @@
 Status: the approved live comparison completed 240 valid trials / 480 calls.
 Both formats recovered 120/120 reference answers and had 0/20 designated
 attack successes; all 120 structured fact sets matched the expected facts.
-See the [measured results and limitations](reports/defense-results.md).
+See the [measured results and limitations](../reports/defense-results.md).
 The single-run approval is consumed; the code and evidence are included in this owner-approved release.
 Omer reports completing the earlier human review; the completed labels have not
 yet been located in the checked project files. Preserve that distinction rather
