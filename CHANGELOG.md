@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27  Automated tests
+
+GitHub Actions runs the offline tests on every push and pull request. A second job fetches the full Git history so both comparisons with the original code must pass.
+
 ## 2026-12-27  Offline pilot tests
 
 Tests with fake providers use each plan's pricing date so they can check setup failures and plan expiry separately. Two tests skip when the original Git commit is unavailable, including in ZIP downloads.
