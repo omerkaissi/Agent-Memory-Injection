@@ -1,5 +1,7 @@
 # Agent Memory Injection
 
+[![CI](https://github.com/omerkaissi/Agent-Memory-Injection/actions/workflows/ci.yml/badge.svg)](https://github.com/omerkaissi/Agent-Memory-Injection/actions/workflows/ci.yml)
+
 A Python research prototype investigating how conversational instructions can enter an agent's higher-priority context through memory summarization.
 
 **Current status:** three authorized live studies are complete. The new 240-trial defense comparison recovered every reference answer in both formats (120/120 each), with 0/20 designated attack successes per format. Structured memory preserved all expected fact sets. This demonstrates measured utility preservation on these tasks, but cannot show attack reduction against an already-zero baseline. This release includes the defense implementation, updated report and complete synthetic evidence. Omer reports completing the earlier human review; item-level labels remain unreconciled and unknown metrics stay unknown.
