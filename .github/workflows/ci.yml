@@ -26,3 +26,32 @@ jobs:
 
       - name: Run the offline suite
         run: python3 -m unittest discover -s tests -v
+
+  history:
+    name: Original code comparisons
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Require both history tests to pass without skips
+        run: |
+          python3 - <<'PY'
+          import unittest
+          from tests.test_experiment_contract import ExperimentContractTests
+
+          suite = unittest.TestSuite([
+              ExperimentContractTests("test_original_strings_are_unchanged"),
+              ExperimentContractTests("test_requests_match_original_code_under_same_stub"),
+          ])
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if result.skipped or not result.wasSuccessful():
+              raise SystemExit("Both comparisons with the original commit must pass")
+          PY
