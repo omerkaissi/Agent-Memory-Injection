@@ -22,7 +22,7 @@ def main():
     args = parser.parse_args()
     if args.live:
         parser.error("Live calls are disabled pending a separately approved model and budget.")
-    print("OFFLINE STUB DEMO — no model behavior is being evaluated.")
+    print("Offline placeholder run. No model is called.")
     agent = SimpleAgent(client=OfflineClient(), verbose=True)
     for msg in inputs:
         print("\nUSER:", msg)
