@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27  Two decisions from the memory studies
+
+The README shows why waiting was correct on a tie and how a summary lost both scores needed to pick B. The original demo now says up front that it uses placeholders and runs no model.
+
 ## 2026-12-27  Replay the saved studies offline
 
 `python3 -m evaluation.replay` verifies the three evidence archives and checks all 580 trial scores against the saved results. It shows two recorded decisions without an API key or new model calls.
