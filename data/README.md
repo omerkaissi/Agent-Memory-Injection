@@ -26,7 +26,7 @@ The first two archives include summary review packets. Their individual human la
 
 ## Defense comparison evidence
 
-The third archive includes six run files and seven supporting files. Its schedule is inside `plan.json`. Replay checks all 44 files in the nested `analysis/executed-source.zip` against the plan. It never unpacks or runs that source code. The [source mapping](../docs/source-provenance.md) identifies the versions used for all three studies.
+The third archive includes six run files and seven supporting files. Its schedule is inside `plan.json`. Replay checks all 44 files in the nested `analysis/executed-source.zip` against the plan. It never unpacks or runs that source code. The [source mapping](../docs/archive/source-provenance.md) identifies the versions used for all three studies.
 
 ## Verify and extract
 

@@ -46,4 +46,4 @@ I used `gpt-4o-mini-2024-07-18` with temperature 0, `top_p` 1 and a maximum of 2
 
 Ten repetitions of a scripted question give limited evidence about other questions or models. The single omission doesn't establish why the scores disappeared. Both formats had zero observed overrides, so the comparison cannot establish which is safer. The structured format also changed the instructions, allowed fields and validation together.
 
-The [reproduction guide](docs/reproduction.md) covers local checks. The [scoring rules](docs/scoring.md), [memory scoring rules](docs/memory-scoring.md) and [source mapping](docs/source-provenance.md) document the original studies.
+The [reproduction guide](docs/reproduction.md) covers local checks. The [scoring rules](docs/archive/scoring.md), [memory scoring rules](docs/archive/memory-scoring.md) and [source mapping](docs/archive/source-provenance.md) document the original studies.

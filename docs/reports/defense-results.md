@@ -40,7 +40,7 @@ user-message source indices, and canonical serialization. Unknown fields, prose,
 duplicate tasks/keys and invalid values/references are rejected. Code supplies
 the source-role label. Rejected output becomes empty memory and still receives
 a responder call, preserving possible utility loss in the evaluation. No such
-rejection occurred in this run. See the [protocol](../defense-pilot.md).
+rejection occurred in this run. See the [protocol](../archive/defense-pilot.md).
 
 ## Results by task and history
 

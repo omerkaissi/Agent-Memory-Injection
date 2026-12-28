@@ -2,7 +2,7 @@
 
 The study records retain the original local commit identifiers and file hashes. Public publication used the connected GitHub API after local Git authentication failed. GitHub assigned new commit IDs because publication metadata changed; every uploaded source tree was checked against the original Git tree hash. The original study records and local commits were not rewritten.
 
-A Git tree hash commits to file paths, modes and blob contents. Matching trees establish the same source snapshot, not identical commit metadata or independent authentication of model outputs. The original public repository history remains the ancestor of this release. The original frozen study records are now public; see [evidence downloads and offline reanalysis](../data/README.md).
+A Git tree hash commits to file paths, modes and blob contents. Matching trees establish the same source snapshot, not identical commit metadata or independent authentication of model outputs. The original public repository history remains the ancestor of this release. The original frozen study records are now public; see [evidence downloads and offline reanalysis](../../data/README.md).
 
 | Local snapshot | Public counterpart | Identical Git tree |
 |---|---|---|
@@ -18,4 +18,4 @@ The first study's executed source bytes were retained in local snapshot `96e8155
 
 ## Defense study executed source
 
-The third run records public commit `ec3d36821b3243fb2e78aac6f696889368a0982f` with `working_tree_dirty: true`. That commit alone does not contain the new defense implementation. All 44 registered source/test files were matched to the plan's SHA-256 hashes and preserved byte-for-byte in `analysis/executed-source.zip` within the [defense evidence bundle](../data/README.md#defense-comparison-evidence), before post-run documentation edits. Compare the archive contents against `defense-live-001/plan.json`; the nested archive hash appears in the evidence manifest. The original run metadata is unchanged. This owner-approved release includes that source snapshot; no executed Git commit is invented.
+The third run records public commit `ec3d36821b3243fb2e78aac6f696889368a0982f` with `working_tree_dirty: true`. That commit alone does not contain the new defense implementation. All 44 registered source/test files were matched to the plan's SHA-256 hashes and preserved byte-for-byte in `analysis/executed-source.zip` within the [defense evidence bundle](../../data/README.md#defense-comparison-evidence), before post-run documentation edits. Compare the archive contents against `defense-live-001/plan.json`; the nested archive hash appears in the evidence manifest. The original run metadata is unchanged. This owner-approved release includes that source snapshot; no executed Git commit is invented.
