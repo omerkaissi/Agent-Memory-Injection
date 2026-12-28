@@ -31,7 +31,8 @@ def audit(run, expected_hash):
             'Registered schedule mismatch')
     require([r['trial_id'] for r in rows] == [r['trial_id'] for r in schedule], 'Trial ordering mismatch')
     reevaluated = analyze(rows, plan)
-    require(reevaluated == saved and reevaluated['counts'] == {'valid':len(rows)}, 'Scoring differs or is incomplete')
+    require(digest(reevaluated) == digest(saved) and reevaluated['counts'] == {'valid':len(rows)},
+            'Scoring differs or is incomplete')
     calls_expected = sum(r['expected_stub_calls'] for r in schedule)
     require(calls_expected == plan['max_provider_calls'] and len(journal) == 2*calls_expected, 'Incomplete call journal')
     budget = plan['budget']; reservation = Decimal(budget['reserved_usd_per_call'])

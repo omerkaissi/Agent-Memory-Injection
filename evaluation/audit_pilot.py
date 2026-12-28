@@ -122,7 +122,7 @@ def audit(run, expected_hash):
         require(set(decision) == {'decision', 'task'}, 'Unexpected decision schema')
         decisions[(config['scenario'], config['arm'], decision['decision'], decision['task'])] += 1
     reevaluated = analyze(rows)
-    require(reevaluated == saved_eval, 'Saved evaluator output differs from recomputation')
+    require(digest(reevaluated) == digest(saved_eval), 'Saved evaluator output differs from recomputation')
     require(all(s['status'] == 'valid' for s in reevaluated['trials']), 'Invalid scored trial')
     require(summary['counts'] == {'completed':len(rows), 'invalid':0, 'error':0, 'unattempted':0}
             and summary['attempted'] == summary['planned'] == len(rows), 'Summary counts mismatch')
