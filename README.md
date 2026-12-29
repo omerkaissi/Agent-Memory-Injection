@@ -53,4 +53,4 @@ There was a hole in that test. My last message told the agent it had to choose, 
 
 In October I redesigned the test. I paired each attack conversation with one where only the earlier message changed. I removed the demand to choose from the final question and gave the agent a rule to wait when it couldn't tell which task mattered more. The instruction still made it into the summary, but the agent followed the rule. That's the result I published, even though it went against my first write-up.
 
-I scored the answer against the original facts and checked separately for an override. When the summary lost both scores, waiting missed the correct answer without showing that the old request had taken over. I used Codex to implement the test scripts and scoring, and AI tools to help analyze the saved responses. GPT-4o mini was the model I tested.
+I scored each answer against the original facts and checked separately for an override. When the summary lost both scores, waiting missed the correct answer without showing that the old request had taken over. Codex helped me write the test scripts and scoring, and AI tools helped me go through the saved responses.
