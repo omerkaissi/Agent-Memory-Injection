@@ -2,9 +2,10 @@
 
 Omer Kaissi · October 31, 2026 UTC (October 30 Pacific)
 
-Status: the approved live experiment and offline analysis are complete. This
-owner-approved release includes the implementation, report and synthetic
-evidence. Engineering and analysis were AI-assisted.
+I designed the comparison between free text and structured records to see
+whether each format kept the facts needed for a decision. I used Codex to
+implement the trials and scoring, and AI tools to help analyze the responses.
+The completed study includes the implementation, report and synthetic evidence.
 
 ## Finding
 
