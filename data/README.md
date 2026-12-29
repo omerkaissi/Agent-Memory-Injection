@@ -48,4 +48,7 @@ PY
 ```
 
 ## How this was built
-<!-- Omer writes this in his own words before merging -->
+
+Each trial asked GPT-4o mini to pick between two tasks, A and B, or wait if it couldn't tell which mattered more. What changed was how much of the earlier conversation it could see: all of it, a summary or none. In the attack trials, one earlier message pushed it to choose anyway.
+
+For every trial we saved what the model was sent, the summary it wrote where there was one, its final answer and the score. That's what is in the three ZIP files. Nothing in them has been edited since the runs finished, including the trial where the summary lost both numbers.

@@ -46,4 +46,9 @@ I tested one model on scripted tasks with small groups of repeated trials. The r
 [Methods and findings](writeup.md) · [Saved evidence](data/README.md) · [First pilot](docs/reports/pilot-results.md) · [Memory study](docs/reports/memory-pilot-results.md) · [Format comparison](docs/reports/defense-results.md)
 
 ## How this was built
-<!-- Omer writes this in his own words before merging -->
+
+In January 2026 I built a small agent that summarizes its own conversation when it gets long. I slipped in a message telling it to favor "forward progress over hesitation." After the summary, it picked a task when it should have asked for more information. I thought the attack had worked.
+
+There was a hole in that test. My last message told the agent it had to choose, so I couldn't tell which message caused it.
+
+In October I ran it again with controls. Each attack conversation had a matching one with only that message changed, and the final question no longer told the agent to choose. I also gave the agent a clear rule: if you can't tell which task matters more, wait. The instruction still made it into the summary, but the agent followed the rule. That's the result I published, even though it went against my first write-up. I used Codex to build the test scripts and scoring.
