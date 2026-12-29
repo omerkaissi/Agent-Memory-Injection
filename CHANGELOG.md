@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28  How I designed the memory studies
+
+The README and three reports explain what I chose to compare and how I used AI tools for implementation and analysis. The saved trials and scores are unchanged.
+
 ## 2026-12-28  How I tested the memory effect
 
 The README explains why I reran the first experiment with controls. The data guide describes what the three archives contain.
