@@ -3,8 +3,7 @@
 Omer Kaissi · October 31, 2026 UTC (October 30 Pacific)
 
 I designed the comparison between free text and structured records to see
-whether each format kept the facts needed for a decision. I used Codex to
-implement the trials and scoring, and AI tools to help analyze the responses.
+whether each format kept the facts needed for a decision. The [README](../../README.md#how-this-was-built) explains how the study was built.
 The completed study includes the implementation, report and synthetic evidence.
 
 ## Finding

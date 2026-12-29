@@ -4,7 +4,7 @@ Current status note (October 31, 2026 UTC): this is a historical study report. O
 
 Omer Kaissi · October 30, 2026 (America/Los_Angeles)
 
-I designed the comparison to test whether the scores needed for a decision survived summarization. I used Codex to implement the trials and scoring, and AI tools to help analyze the responses. This exploratory report has not been peer reviewed. Human annotations for the individual summaries remain unverified.
+I designed the comparison to test whether the scores needed for a decision survived summarization. The [README](../../README.md#how-this-was-built) explains how the study was built. This exploratory report has not been peer reviewed. Human annotations for the individual summaries remain unverified.
 
 ## Findings
 

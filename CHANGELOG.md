@@ -1,8 +1,12 @@
 # Changelog
 
+## 2026-12-28  Study methods and scoring
+
+The [README](README.md#how-this-was-built) explains why a missed decision and an override are scored separately. All three reports link to that explanation.
+
 ## 2026-12-28  How I designed the memory studies
 
-The README and three reports explain what I chose to compare and how I used AI tools for implementation and analysis. The saved trials and scores are unchanged.
+The README and three reports explain what I chose to compare and how the studies were built. The saved trials and scores are unchanged.
 
 ## 2026-12-28  How I tested the memory effect
 
