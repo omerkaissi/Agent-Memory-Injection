@@ -2,7 +2,9 @@
 
 Current status note (October 31, 2026 UTC): this is a historical study report. Omer reports completing the earlier review; item-level labels remain unreconciled in the preserved packets. See [review status](../review-status.md) and the separately collected [defense comparison](defense-results.md). Historical unknown metrics and original evidence remain unchanged.
 
-October 30, 2026, America/Los_Angeles. Researcher/project owner: Omer Kaissi. Public exploratory research report. Analysis and engineering were AI-assisted; this report is not peer reviewed and human summary annotation remains pending.
+Omer Kaissi · October 30, 2026 (America/Los_Angeles)
+
+I designed the comparison to test whether the scores needed for a decision survived summarization. I used Codex to implement the trials and scoring, and AI tools to help analyze the responses. This exploratory report has not been peer reviewed. Human annotations for the individual summaries remain unverified.
 
 ## Findings
 
